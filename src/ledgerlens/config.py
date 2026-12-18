@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     debug: bool = False
     llm_api_key: SecretStr
     max_auto_approve_usd: float = 500.0
+    gemini_model: str = "gemini-3.5-flash"
 
 
 @lru_cache
