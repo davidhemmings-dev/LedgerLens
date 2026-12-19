@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr
     max_auto_approve_usd: float = 500.0
     gemini_model: str = "gemini-3.5-flash"
+    database_url: SecretStr
 
 
 @lru_cache

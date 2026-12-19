@@ -1,4 +1,4 @@
-.PHONY: format check mypy linter
+.PHONY: format check typecheck linter db
 
 check:
 	uv run ruff check --fix
@@ -10,3 +10,6 @@ typecheck:
 	uv run mypy src tests
 
 linter: check format typecheck
+
+db: 
+	docker compose up -d
