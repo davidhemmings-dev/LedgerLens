@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     max_auto_approve_usd: float = 500.0
     gemini_model: str = "gemini-3.5-flash"
     database_url: SecretStr
+    gemini_embedding_model: str = "gemini-embedding-001"
 
 
 @lru_cache
