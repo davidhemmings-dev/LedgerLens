@@ -4,6 +4,8 @@ from typing import Literal
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+EMBEDDING_DIMENSIONS = 768
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
