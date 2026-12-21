@@ -20,7 +20,7 @@ class GeminiTextEmbedder:
     ) -> None:
 
         self._model = model
-        self._dimersions = dimensions
+        self._dimensions = dimensions
         self._client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(
@@ -35,9 +35,10 @@ class GeminiTextEmbedder:
         )
 
     async def embed(self, text: str) -> list[float]:
+        config = types.EmbedContentConfig(output_dimensionality=self._dimensions)
         try:
             response = await self._client.aio.models.embed_content(
-                model=self._model, contents=text
+                model=self._model, contents=text, config=config
             )
 
             if not response.embeddings:
