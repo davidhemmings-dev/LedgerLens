@@ -64,3 +64,4 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["integration: tests that requiere PostgresSQL with pgvector"]

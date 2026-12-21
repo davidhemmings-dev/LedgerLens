@@ -6,13 +6,19 @@ from ledgerlens.config import EMBEDDING_DIMENSIONS
 from ledgerlens.llm.embeddings import EmbeddingError, GeminiTextEmbedder
 
 
-@pytest.mark.anyio
-async def test_embed_text(monkeypatch: pytest.MonkeyPatch) -> None:
-    embedder = GeminiTextEmbedder(
+@pytest.fixture
+def embedder() -> GeminiTextEmbedder:
+    return GeminiTextEmbedder(
         api_key="fake_key",
         model="gemini-embedding-001",
         dimensions=EMBEDDING_DIMENSIONS,
     )
+
+
+@pytest.mark.anyio
+async def test_embed_text(
+    monkeypatch: pytest.MonkeyPatch, embedder: GeminiTextEmbedder
+) -> None:
     expected: list[float] = [12.00, 13.00]
     fake_response = MagicMock()
     fake_response.embeddings[0].values = expected
@@ -29,12 +35,9 @@ async def test_embed_text(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.anyio
-async def test_embed_not_embeddings(monkeypatch: pytest.MonkeyPatch) -> None:
-    embedder = GeminiTextEmbedder(
-        api_key="fake_key",
-        model="gemini-embedding-001",
-        dimensions=EMBEDDING_DIMENSIONS,
-    )
+async def test_embed_not_embeddings(
+    monkeypatch: pytest.MonkeyPatch, embedder: GeminiTextEmbedder
+) -> None:
 
     fake_response = MagicMock()
     fake_response.embeddings = None
@@ -49,7 +52,9 @@ async def test_embed_not_embeddings(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.anyio
-async def test_embed_not_values(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_embed_not_values(
+    monkeypatch: pytest.MonkeyPatch, embedder: GeminiTextEmbedder
+) -> None:
     embedder = GeminiTextEmbedder(
         api_key="fake_key",
         model="gemini-embedding-001",
