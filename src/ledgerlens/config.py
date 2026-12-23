@@ -5,6 +5,7 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 EMBEDDING_DIMENSIONS = 768
+FALLBACK_STATUS_CODES = {404, 408, 429, 500, 502, 503, 504}
 
 
 class Settings(BaseSettings):
@@ -17,8 +18,16 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr
     max_auto_approve_usd: float = 500.0
     gemini_model: str = "gemini-3.5-flash"
+    gemini_fallback_models: str = ""
     database_url: SecretStr
     gemini_embedding_model: str = "gemini-embedding-001"
+
+    @property
+    def gemini_models(self) -> list[str]:
+        candidates = [
+            *(model.strip() for model in self.gemini_fallback_models.split(",")),
+        ]
+        return list(dict.fromkeys(model for model in candidates if model.strip()))
 
 
 @lru_cache

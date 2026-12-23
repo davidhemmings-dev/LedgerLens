@@ -3,6 +3,7 @@ from typing import Protocol
 from google import genai
 from google.genai import errors, types
 
+from ledgerlens.config import FALLBACK_STATUS_CODES
 from ledgerlens.llm.prompts import RECEIPT_EXTRACTION_SYSTEM_PROMPT
 from ledgerlens.schemas.receipt import ReceiptExtraction
 
@@ -16,8 +17,11 @@ class ReceiptExtractor(Protocol):
 
 
 class GeminiReceiptExtractor:
-    def __init__(self, api_key: str, model: str) -> None:
+    def __init__(
+        self, api_key: str, model: str, fallback_models: list[str] | None = None
+    ) -> None:
         self._model = model
+        self._models = list(dict.fromkeys([model, *(fallback_models or [])]))
         self._client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(
@@ -39,18 +43,22 @@ class GeminiReceiptExtractor:
             response_schema=ReceiptExtraction,
         )
 
-        try:
-            part = types.Part.from_bytes(data=file_bytes, mime_type=mime_type)
-
-            response = await self._client.aio.models.generate_content(
-                model=self._model,
-                contents=[part, "Extract the receipt data."],
-                config=content_config,
-            )
-
-            if not isinstance(response.parsed, ReceiptExtraction):
-                raise ExtractionError("Invalid or empty structured output")
-
-            return response.parsed
-        except errors.APIError as exc:
-            raise ExtractionError(f"Gemini API error: {exc.message}") from exc
+        last_error: errors.APIError | None = None
+        part = types.Part.from_bytes(data=file_bytes, mime_type=mime_type)
+        for model in self._models:
+            try:
+                response = await self._client.aio.models.generate_content(
+                    model=model,
+                    contents=[part, "Extract the receipt data."],
+                    config=content_config,
+                )
+                if not isinstance(response.parsed, ReceiptExtraction):
+                    raise ExtractionError("Invalid or empty structured output")
+                return response.parsed
+            except errors.APIError as exc:
+                if exc.code not in FALLBACK_STATUS_CODES:
+                    raise ExtractionError(f"Gemini API error: {exc.message}") from exc
+                last_error = exc
+        raise ExtractionError(
+            f"All gemini models failed{last_error.message if last_error else 'unknown'}"
+        ) from last_error

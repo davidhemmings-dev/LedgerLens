@@ -27,7 +27,9 @@ def get_auditor(
 ) -> ExpenseAuditor:
     repository = PolicyRepository(session=session)
     extractor = GeminiReceiptExtractor(
-        api_key=settings.llm_api_key.get_secret_value(), model=settings.gemini_model
+        api_key=settings.llm_api_key.get_secret_value(),
+        model=settings.gemini_model,
+        fallback_models=settings.gemini_models,
     )
     embedder = GeminiTextEmbedder(
         api_key=settings.llm_api_key.get_secret_value(),
