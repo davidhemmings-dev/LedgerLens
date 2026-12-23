@@ -1,0 +1,16 @@
+.git/
+.github/
+.venv/
+.env
+.env.*
+tests/
+evals/
+doc/
+compose.yaml
+Makefile
+init.sql
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+.pytest_cache/
