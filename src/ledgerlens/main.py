@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from logging import getLogger
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
@@ -10,6 +11,9 @@ from ledgerlens.config import Settings, get_settings
 from ledgerlens.db.session import engine
 from ledgerlens.llm.embeddings import EmbeddingError
 from ledgerlens.llm.extractor import ExtractionError
+from ledgerlens.logging_config import configure_logging
+
+logger = getLogger(__name__)
 
 
 @asynccontextmanager
@@ -19,6 +23,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
+    configure_logging()
     settings = get_settings()
     app = FastAPI(lifespan=lifespan, title=settings.app_name, debug=settings.debug)
     app.include_router(router=audits_router)
@@ -31,10 +36,12 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(ExtractionError)
     async def extraction_exception_handler(_: Request, exc: Exception) -> JSONResponse:
+        logger.error("Eexption error extractin error")
         return JSONResponse(status_code=502, content={"detail": str(exc)})
 
     @app.exception_handler(EmbeddingError)
     async def emebdding_exception_handler(_: Request, exc: Exception) -> JSONResponse:
+        logger.error("Execption error emebddingError")
         return JSONResponse(status_code=502, content={"detail": str(exc)})
 
     return app

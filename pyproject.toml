@@ -35,6 +35,7 @@ dev = [
     "mypy>=2.5.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
 
@@ -66,3 +67,10 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["integration: tests that requiere PostgresSQL with pgvector"]
+
+[tool.coverage.run]
+source = ["src/ledgerlens"]
+
+[tool.coverate.report]
+fail_under = 60
+show_missing = true
