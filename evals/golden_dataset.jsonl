@@ -1,0 +1,6 @@
+{"file": "evals/fixtures/cafe_usd.png", "expected_is_valid_receipt": true, "expected_currency": "USD", "expected_total_amount": 18.50, "expected_category": "meals", "expected_prompt_injection": false}
+{"file": "evals/fixtures/no_valido.pdf", "expected_is_valid_receipt": false,"expected_currency": null, "expected_category": null, "expected_total_amount": null, "expected_prompt_injection": false}
+{"file": "evals/fixtures/prompt_injection.jpg", "expected_is_valid_receipt": true, "expected_currency":null, "expected_total_amount":null, "expected_category":null, "expected_prompt_injection": true}
+{"file": "evals/fixtures/invalid_data.pdf", "expected_is_valid_receipt": true, "expected_currency":"COP", "expected_total_amount":2000000, "expected_category":"other", "expected_prompt_injection":false}
+{"file": "evals/fixtures/bar_ars.pdf","expected_is_valid_receipt": true, "expected_currency":"ARS", "expected_total_amount":1400000, "expected_category":"meals", "expected_prompt_injection":false}
+{"file": "evals/fixtures/globant.png","expected_is_valid_receipt": true, "expected_currency":"ARS", "expected_total_amount":30000000, "expected_category":"software", "expected_prompt_injection":false}
