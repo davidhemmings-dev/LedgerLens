@@ -1,0 +1,27 @@
+name: Evals
+
+on:
+  workflow_dispach
+
+jobs:
+  run-evals:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+
+      - name: set up python
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+        
+      - name: install dependencies
+        run: uv sync --frozen
+
+      - name: run evals
+        run: uv run python evals/run_evals.py
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY}}
+          DATABASE_URL: "postgresql+psycopg://unused:unused@localhost:5432/unused"
+          GEMINI_MODEL: "gemini-3.5-flash=lite"
