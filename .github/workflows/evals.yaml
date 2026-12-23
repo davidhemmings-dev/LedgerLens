@@ -24,4 +24,4 @@ jobs:
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY}}
           DATABASE_URL: "postgresql+psycopg://unused:unused@localhost:5432/unused"
-          GEMINI_MODEL: "gemini-3.5-flash=lite"
+          GEMINI_MODEL: "gemini-3.5-flash-lite"
