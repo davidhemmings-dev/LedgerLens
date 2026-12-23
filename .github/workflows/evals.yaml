@@ -1,7 +1,7 @@
 name: Evals
 
 on:
-  workflow_dispach
+  workflow_dispatch
 
 jobs:
   run-evals:
