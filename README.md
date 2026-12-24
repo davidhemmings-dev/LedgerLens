@@ -16,7 +16,27 @@ Sube una foto o PDF de un recibo y el sistema:
 
 ## Arquitectura (C4 — Nivel 2)
 
-<!-- TODO (tu turno): arma aquí tu diagrama Mermaid (flowchart LR / TD) conectando Usuario, FastAPI (LedgerLens), Gemini API, PostgreSQL + pgvector y GitHub Actions (CI + Evals). -->
+```mermaid
+flowchart LR
+    User([Usuario <br/> Sube comprobantes y revisa resultado])
+
+    subgraph AppLayer["Capa de aplicacion"]
+        API([FastAPI Backend <br/> python-uvicorn <br/> Endpoints, ExpenseAuditor y RAG ])
+        EVAL(["Script de evaluaciones<br/> Python CLI <br/> Golden dataset (.jsonl)"])
+
+        subgraph DataLayer["Capa de datos"]
+            DB("PostgreSQL 18 + pgvector <br/> Docker <br/> Rendiciones y embeddings de politicas")
+        end
+    end
+
+    Gemini([Google Gemini API])
+
+    User -->|"Sube recibos (HTTPS multipart)"| API
+    API -->|"Extrae datos y genera embeddings (REST)"| Gemini
+    API -->|"Lee políticas (cosine) y guarda rendiciones (SQLAlchemy async)"| DB
+    EVAL -.->|"Evalúa extracción directa"| Gemini
+
+```
 
 ---
 
@@ -42,13 +62,24 @@ En lugar de esconder las decisiones técnicas, están documentadas con contexto,
 
 ## API Endpoints
 
-<!-- TODO (tu turno): arma aquí una tabla Markdown chica con GET /health, POST /audits (multipart PDF/JPEG/PNG, máx 10 MB) y GET /audits?status=pending_human_review. -->
+
+| Method | Route | Input | Output |
+| --- | --- | --- | --- |
+| GET | /health | - | 200 {status, environment} | 
+| POST | /audits | multipart/form-data (PDF/JPEG/PNG, máx 10 MB) | 201 AuditResult |
+| GET | /audits | ?status=... | 200 list[AuditResult] |
+
+
 
 ---
 
 ## Calidad, Testing y Evals
 
-<!-- TODO (tu turno): arma aquí una tabla Markdown con tus métricas reales: unit tests (37 passed · 92% coverage), integration test (pgvector), ruff/mypy strict, y el puntaje exacto de tu última corrida de evals/run_evals.py. -->
+| Type | Passed | Metrics |
+| --- | --- | --- |
+| Unit test | 40 passed | 93% coverage |
+| integration test | 1 passed | 67% coverage |
+| evals | 29 passed | 96.7% accuracy |
 
 ---
 
@@ -97,5 +128,4 @@ uv run python evals/run_evals.py           # evaluación real contra Golden Data
 - **Observabilidad LLM (Langfuse)**: tracing, latencia, tokens y costo por recibo.
 - **Migraciones de base de datos (Alembic)**: versionado reproducible de esquema en producción.
 - **Ingesta automatizada de políticas**: CLI/endpoint para cargar PDFs de políticas hacia `pgvector`.
-- **Fallback de modelo**: conmutación automática cuando el modelo principal devuelve `429`/saturación sostenida.
 - **Frontend (React + TypeScript)**: UI mínima consumiendo los contratos autogenerados desde `/openapi.json`.
