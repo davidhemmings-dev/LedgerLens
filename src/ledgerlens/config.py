@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     gemini_fallback_models: str = ""
     database_url: SecretStr
     gemini_embedding_model: str = "gemini-embedding-001"
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_base_url: str = "https://cloud.langfuse.com"
 
     @property
     def gemini_models(self) -> list[str]:

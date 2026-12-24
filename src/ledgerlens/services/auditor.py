@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from langfuse import observe
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ledgerlens.llm.embeddings import TextEmbedder
@@ -50,6 +51,7 @@ class ExpenseAuditor:
 
         return result
 
+    @observe(name="audit_receipt")
     async def audit_receipt(self, file_bytes: bytes, mime_type: str) -> AuditResult:
         extraction = await self._extractor.extract(
             file_bytes=file_bytes, mime_type=mime_type

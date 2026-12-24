@@ -2,6 +2,7 @@ from typing import Protocol
 
 from google import genai
 from google.genai import errors, types
+from langfuse import observe
 
 from ledgerlens.config import FALLBACK_STATUS_CODES
 from ledgerlens.llm.prompts import RECEIPT_EXTRACTION_SYSTEM_PROMPT
@@ -35,6 +36,7 @@ class GeminiReceiptExtractor:
             ),
         )
 
+    @observe(name="extract_receip", as_type="generation", capture_input=False)
     async def extract(self, file_bytes: bytes, mime_type: str) -> ReceiptExtraction:
         content_config = types.GenerateContentConfig(
             system_instruction=RECEIPT_EXTRACTION_SYSTEM_PROMPT,

@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
+from langfuse import get_client
 
 from ledgerlens.api.routes import router as audits_router
 from ledgerlens.config import Settings, get_settings
@@ -19,6 +20,7 @@ logger = getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
+    get_client().flush()
     await engine.dispose()
 
 

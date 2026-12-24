@@ -2,6 +2,7 @@ from typing import Protocol
 
 from google import genai
 from google.genai import errors, types
+from langfuse import observe
 
 from ledgerlens.config import EMBEDDING_DIMENSIONS
 
@@ -34,6 +35,7 @@ class GeminiTextEmbedder:
             ),
         )
 
+    @observe(name="embed_query", as_type="generation")
     async def embed(self, text: str) -> list[float]:
         config = types.EmbedContentConfig(output_dimensionality=self._dimensions)
         try:
