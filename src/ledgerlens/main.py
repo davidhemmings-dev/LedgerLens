@@ -4,6 +4,7 @@ from logging import getLogger
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from langfuse import get_client
 
@@ -28,6 +29,12 @@ def create_app() -> FastAPI:
     configure_logging()
     settings = get_settings()
     app = FastAPI(lifespan=lifespan, title=settings.app_name, debug=settings.debug)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
     app.include_router(router=audits_router)
 
     @app.get("/health")

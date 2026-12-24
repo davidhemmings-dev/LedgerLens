@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     langfuse_public_key: str | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_base_url: str = "https://cloud.langfuse.com"
+    cors_origins: str = "http://localhost:5173"
 
     @property
     def gemini_models(self) -> list[str]:
@@ -31,6 +32,16 @@ class Settings(BaseSettings):
             *(model.strip() for model in self.gemini_fallback_models.split(",")),
         ]
         return list(dict.fromkeys(model for model in candidates if model.strip()))
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return list(
+            dict.fromkeys(
+                origin.strip()
+                for origin in self.cors_origins.split(",")
+                if origin.strip()
+            )
+        )
 
 
 @lru_cache

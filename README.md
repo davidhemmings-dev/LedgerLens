@@ -125,6 +125,5 @@ uv run python evals/run_evals.py           # evaluación real contra Golden Data
 
 ## Roadmap
 
-- **Migraciones de base de datos (Alembic)**: versionado reproducible de esquema en producción.
 - **Ingesta automatizada de políticas**: CLI/endpoint para cargar PDFs de políticas hacia `pgvector`.
 - **Frontend (React + TypeScript)**: UI mínima consumiendo los contratos autogenerados desde `/openapi.json`.
