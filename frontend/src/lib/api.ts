@@ -1,6 +1,6 @@
 import type { AuditResult, AuditStatus } from "../types/domain";
 
-const BASE_URL: string = import.meta.env.VITE_API_URL;
+const BASE_URL: string | undefined = import.meta.env.VITE_API_URL;
 
 if (!BASE_URL) {
   throw new Error("Missing API url");
