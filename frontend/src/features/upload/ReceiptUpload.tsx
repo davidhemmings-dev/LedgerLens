@@ -1,4 +1,4 @@
-import type { AuditResult } from "../types/domain";
+import type { AuditResult } from "../../types/domain";
 import {
   useState,
   useRef,
@@ -7,7 +7,7 @@ import {
   type DragEvent,
   type ChangeEvent,
 } from "react";
-import { ApiError, uploadAudit } from "../lib/api";
+import { ApiError, uploadAudit } from "../../lib/api";
 import { ACCEPT_ATTR, validateReceipt } from "./validation";
 interface ReceiptUploadProps {
   onAuditComplete: (result: AuditResult) => void;
