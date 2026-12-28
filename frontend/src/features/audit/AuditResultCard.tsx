@@ -1,36 +1,16 @@
+import { useId } from "react";
 import { formatMoney } from "../../lib/format";
-import type { AuditResult, AuditStatus } from "../../types/domain";
+import type { AuditResult } from "../../types/domain";
+import { STATUS_STYLES } from "./statusMeta";
 
 interface AuditResultCardProps {
   result: AuditResult;
 }
 
-interface StatusStyle {
-  label: string;
-  badgeClass: string;
-  dotClass: string;
-}
-
-const STATUS_STYLES: Record<AuditStatus, StatusStyle> = {
-  approved: {
-    label: "Aprobado",
-    badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    dotClass: "bg-emerald-500",
-  },
-  pending_human_review: {
-    label: "Revisión humana",
-    badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
-    dotClass: "bg-amber-500",
-  },
-  rejected: {
-    label: "Rechazado",
-    badgeClass: "border-red-200 bg-red-50 text-red-800",
-    dotClass: "bg-red-500",
-  },
-};
-
 export const AuditResultCard = ({ result }: AuditResultCardProps) => {
   const statusMeta = STATUS_STYLES[result.status];
+  const citationHeadingId = useId();
+  const reasoningHeadingId = useId();
 
   return (
     <article
@@ -109,9 +89,9 @@ export const AuditResultCard = ({ result }: AuditResultCardProps) => {
           </div>
         </dl>
 
-        <section aria-labelledby="policy-citation-heading">
+        <section aria-labelledby={citationHeadingId}>
           <h3
-            id="policy-citation-heading"
+            id={citationHeadingId}
             className="text-xs font-medium tracking-wide text-slate-500 uppercase"
           >
             Política aplicable (RAG)
@@ -127,9 +107,9 @@ export const AuditResultCard = ({ result }: AuditResultCardProps) => {
           )}
         </section>
 
-        <section aria-labelledby="reasoning-heading">
+        <section aria-labelledby={reasoningHeadingId}>
           <h3
-            id="reasoning-heading"
+            id={reasoningHeadingId}
             className="text-xs font-medium tracking-wide text-slate-500 uppercase"
           >
             Razonamiento

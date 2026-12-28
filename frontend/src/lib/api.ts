@@ -1,15 +1,17 @@
 import type { AuditResult, AuditStatus } from "../types/domain";
 
-const BASE_URL: string | undefined = import.meta.env.VITE_API_URL;
+const RAW_BASE_URL: string | undefined = import.meta.env.VITE_API_URL;
 
-if (!BASE_URL) {
-  throw new Error("Missing API url");
+if (!RAW_BASE_URL) {
+  throw new Error("Missing VITE_API_URL environment variable");
 }
-const baseUrl = BASE_URL.replace(/\/$/, "");
+
+const baseUrl = RAW_BASE_URL.replace(/\/+$/, "");
 
 export class ApiError extends Error {
   readonly status: number;
   readonly detail: string;
+
   constructor(status: number, detail: string) {
     super(detail);
     this.name = "ApiError";
@@ -18,22 +20,14 @@ export class ApiError extends Error {
   }
 }
 
-export const getHealth = (
-  signal?: AbortSignal,
-): Promise<Record<string, string>> => {
-  const requestUrl: string = `${baseUrl}/health`;
-  const requestInit: RequestInit = {
-    signal,
-    method: "GET",
-  };
-
-  const response = requestJson<Record<string, string>>(requestUrl, requestInit);
-  return response;
-};
+export const isAbortError = (err: unknown): boolean =>
+  (err instanceof DOMException || err instanceof Error) &&
+  err.name === "AbortError";
 
 const parseErrorDetail = async (response: Response): Promise<string> => {
   let data: unknown;
   const fallback = `HTTP ${response.status}`;
+
   try {
     data = await response.json();
   } catch {
@@ -69,26 +63,8 @@ const parseErrorDetail = async (response: Response): Promise<string> => {
       return messages.join("; ");
     }
   }
+
   return fallback;
-};
-
-export const fetchAudits = (
-  status?: AuditStatus,
-  signal?: AbortSignal,
-): Promise<AuditResult[]> => {
-  const requestInit: RequestInit = {
-    signal,
-    method: "GET",
-  };
-  let requestUrl = `${baseUrl}/audits`;
-
-  if (status) {
-    requestUrl = `${baseUrl}/audits?${new URLSearchParams({ status })}`;
-  }
-
-  const response = requestJson<AuditResult[]>(requestUrl, requestInit);
-
-  return response;
 };
 
 const requestJson = async <T>(url: string, init?: RequestInit): Promise<T> => {
@@ -97,7 +73,30 @@ const requestJson = async <T>(url: string, init?: RequestInit): Promise<T> => {
   if (!response.ok) {
     throw new ApiError(response.status, await parseErrorDetail(response));
   }
+
   return (await response.json()) as T;
+};
+
+export const getHealth = (
+  signal?: AbortSignal,
+): Promise<Record<string, string>> =>
+  requestJson<Record<string, string>>(`${baseUrl}/health`, {
+    method: "GET",
+    signal,
+  });
+
+export const fetchAudits = (
+  status?: AuditStatus,
+  signal?: AbortSignal,
+): Promise<AuditResult[]> => {
+  const requestUrl = status
+    ? `${baseUrl}/audits?${new URLSearchParams({ status })}`
+    : `${baseUrl}/audits`;
+
+  return requestJson<AuditResult[]>(requestUrl, {
+    method: "GET",
+    signal,
+  });
 };
 
 export const uploadAudit = (
@@ -107,15 +106,9 @@ export const uploadAudit = (
   const formData = new FormData();
   formData.append("file", file);
 
-  const requestInit: RequestInit = {
+  return requestJson<AuditResult>(`${baseUrl}/audits`, {
     method: "POST",
     signal,
     body: formData,
-  };
-
-  const requestUrl: string = `${baseUrl}/audits`;
-
-  const response = requestJson<AuditResult>(requestUrl, requestInit);
-
-  return response;
+  });
 };
