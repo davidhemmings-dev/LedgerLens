@@ -1,32 +1,47 @@
-# React + TypeScript + Vite
+# LedgerLens Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+UI minimalista y tipada de punta a punta para **LedgerLens** (React 19 + TypeScript estricto + Vite + Tailwind CSS v4), sincronizada con el contrato real de FastAPI mediante `openapi-typescript`.
 
-Currently, two official plugins are available:
+## Funcionalidades
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Carga de comprobantes (`POST /audits`)**: Drag & drop de PDF/JPEG/PNG, validación en cliente de tipo MIME y tamaño (máx. 10 MB), soporte de cancelación (`AbortController`) y mapeo claro de errores HTTP (`400`, `413`, `415`, `502`).
+- **Tarjeta de veredicto**: Formateo seguro de montos `Decimal` serializados como `string`, cita exacta de la política recuperada por **RAG (`pgvector`)**, razonamiento del modelo y alerta destacada ante **`suspected_prompt_injection`**.
+- **Historial Human-in-the-Loop (`GET /audits`)**: Filtro por estado (`approved`, `pending_human_review`, `rejected`), prevención de _race conditions_ con `AbortSignal`, estados explícitos (`loading`, `error` con reintento, `empty`, `success`) y selección por teclado.
 
-## React Compiler
+## Desarrollo local
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cp .env.example .env.local
+pnpm install
+pnpm dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Abre `http://localhost:5173` (asegúrate de que `CORS_ORIGINS` en el backend incluya `http://localhost:5173`).
+
+## Sincronizar contratos OpenAPI
+
+Con el backend FastAPI corriendo en `http://127.0.0.1:8000`:
+
+```bash
+pnpm gen:api
+```
+
+> `src/types/api.d.ts` es autogenerado y nunca se edita a mano.
+
+## Calidad y tests
+
+```bash
+pnpm peers check
+pnpm typecheck
+pnpm lint
+pnpm format:check
+pnpm test
+pnpm build
+```
+
+## Docker (producción non-root)
+
+```bash
+docker build --build-arg VITE_API_URL=http://127.0.0.1:8000 -t ledgerlens-frontend:local .
+docker run --rm -p 8080:8080 ledgerlens-frontend:local
+```
