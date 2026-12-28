@@ -11,7 +11,7 @@ from ledgerlens.db.session import get_db_session
 from ledgerlens.llm.embeddings import GeminiTextEmbedder
 from ledgerlens.llm.extractor import GeminiReceiptExtractor
 from ledgerlens.rag.repository import PolicyRepository
-from ledgerlens.schemas.audit import AuditResult, AuditStatus
+from ledgerlens.schemas.audit import AuditResult, AuditReviewRequest, AuditStatus
 from ledgerlens.services.auditor import ExpenseAuditor
 
 ALLOWED_MIME_TYPES = ["application/pdf", "image/jpeg", "image/png"]
@@ -95,3 +95,36 @@ async def get_audits(
     ]
 
     return list_reports
+
+
+@router.patch("/{report_id}", response_model=AuditResult)
+async def review_audit(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+    report_id: int,
+    payload: AuditReviewRequest,
+) -> AuditResult:
+    report = await session.get(ExpenseReport, report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Audit report not found")
+
+    if report.status != AuditStatus.PENDING_HUMAN_REVIEW:
+        raise HTTPException(
+            status_code=409, detail="Audit status is not pending human review"
+        )
+    report.status = payload.status.value
+
+    if payload.note and payload.note.strip():
+        report.reasoning = f"{report.reasoning} | Human review: {payload.note.strip()}"
+
+    await session.commit()
+
+    return AuditResult(
+        report_id=report.id,
+        currency=report.currency,
+        status=AuditStatus(report.status),
+        suspected_prompt_injection=report.suspected_prompt_injection,
+        amount_usd=report.amount_usd,
+        amount_original=report.amount_original,
+        policy_citation=report.policy_citation,
+        reasoning=report.reasoning,
+    )

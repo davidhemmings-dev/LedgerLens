@@ -1,5 +1,6 @@
 from decimal import Decimal
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -19,3 +20,8 @@ class AuditResult(BaseModel):
     policy_citation: str | None = None
     suspected_prompt_injection: bool = False
     reasoning: str
+
+
+class AuditReviewRequest(BaseModel):
+    status: Literal[AuditStatus.APPROVED, AuditStatus.REJECTED]
+    note: str | None = None
